@@ -1,42 +1,42 @@
-﻿# 📦 Application de Gestion de Stock
-## 📝 Description
+﻿#  Application de Gestion de Stock
+##  Description
 Cette application est un système complet de gestion de stock développé en PHP (PDO, MySQL).
 Elle permet de gérer efficacement les produits, les mouvements (entrées/sorties), et d’assurer un suivi clair des opérations réalisées par les utilisateurs.
 Elle est destinée aux petites et moyennes entreprises souhaitant suivre leurs produits en temps réel, générer des rapports et améliorer la traçabilité des opérations.
-## 🚀 Fonctionnalités principales
-### 🔐 Gestion des utilisateurs
+##  Fonctionnalités principales
+###  Gestion des utilisateurs
 - Authentification et rôles (administrateur / employé).
 - Chaque mouvement est lié à l’utilisateur qui l’a réalisé.
-### 📦 Gestion des produits
+###  Gestion des produits
 - Ajout, modification et suppression de produits.
 - Gestion du stock en temps réel (quantité disponible).
 - Vérification automatique pour éviter les stocks négatifs.
-### 🔄 Gestion des mouvements (opérations)
+###  Gestion des mouvements (opérations)
 - Entrée : ajout de stock.
 - Sortie : retrait de stock (équivaut à une vente).
 - Association de chaque mouvement à un produit et à un utilisateur.
 - Contrôle du stock avant toute sortie (impossible de dépasser le stock disponible).
-### 📊 Tableau de bord administrateur
+###  Tableau de bord administrateur
 - Vue globale des produits et des mouvements.
 - Visualisation des gains générés par les ventes (sorties).
 - Suivi des opérations par utilisateur
-### 👨‍💼 Tableau de bord employé
+###  Tableau de bord employé
 - Consultation et gestion des produits.
 - Suivi de ses propres opérations.
-### 🔎 Recherche et filtrage
+###  Recherche et filtrage
 - Recherche des mouvements par produit.
 - Filtrage par intervalle de dates.
 - Filtrage par utilisateur (qui a fait le mouvement).
-### 📑 Exportation en PDF
+###  Exportation en PDF
 - Génération d’un rapport des mouvements en PDF.
 - En-tête dynamique avec les dates réelles des opérations exportées.
 - Tableau clair et lisible.
-### 🛠️ Technologies utilisées
+###  Technologies utilisées
 - Backend : PHP (PDO)
 - Base de données : MySQL
 - Frontend : HTML, CSS, Bootstrap
 - Rapports : FPDF (pour génération de PDF)
-### ⚙️ Installation
+###  Installation
 1. Cloner le projet
    ```
    git clone https://github.com/EbroVital/GestionStock.git
