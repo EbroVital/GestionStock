@@ -264,7 +264,7 @@
 
                             <div class="card mb-4 col-xl-3 mb-4">
                                 <div class="card-header bg-dark text-white">
-                                    📊 Gains sur les produits vendus
+                                     Gains sur les produits vendus
                                 </div>
                                 <div class="card-body">
                                     <table class="table table-striped">
@@ -361,7 +361,7 @@
                             
                             <div class="card mb-4 col-xl-3 mb-4">
                                 <div class="card-header bg-dark text-white">
-                                    📦 Produits en stock
+                                     Produits en stock
                                 </div>
                                 <div class="card-body">
                                     <table class="table table-bordered">

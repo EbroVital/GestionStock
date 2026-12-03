@@ -19,80 +19,19 @@
     $sql->execute();
     $res = $sql->fetchAll(PDO::FETCH_OBJ);
 
-    // if (isset($_POST['valider'])){
-        
-    //     if(empty($_POST['produit_id']) && empty($_POST['type']) && empty($_POST['quantite'])){
-    //         $msg = "Tous les champs sont requis !";
-    //     }  
-    //     else {
-    //         $produit_id =  verifyInput($_POST['produit_id']);
-    //         $type = verifyInput($_POST['type']) ;
-    //         $quantite = verifyInput($_POST['quantite']);
-
-    //         // Vérifier l'existence du produit
-    //         $stmtStock = $connexion->prepare("SELECT quantite FROM produits WHERE id = :id");
-    //         $stmtStock->execute([':id' => $produit_id]);
-    //         $produit = $stmtStock->fetch(PDO::FETCH_ASSOC);
-
-    //         if (!$produit) {
-    //             $msg = "❌ Produit introuvable.";
-    //         } 
-    //             $stock_actuel = (int) $produit['quantite'];
-                
-    //         // Vérification des stocks pour les sorties
-    //         if (strtoupper($type) === "SORTIE" && $quantite > $stock_actuel) {
-    //             $msg = "❌ Stock insuffisant ! (Stock actuel : $stock_actuel, demandé : $quantite)";
-    //         } else {
-
-    //             $sql = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite) VALUES (:produit_id, :user_id, :type, :quantite)");
-            
-    //             $sql->bindvalue(":produit_id", $produit_id, PDO::PARAM_INT);
-    //             $sql->bindvalue(":user_id", $user_id, PDO::PARAM_INT);
-    //             $sql->bindvalue(":type", $type);
-    //             $sql->bindvalue(":quantite", $quantite);
-
-    //             $sql->execute();
-
-    //         }
-    //         if($sql) {
-
-    //             // Mise à jour du stock du produit
-    //             if ($type === "ENTREE") {
-    //                 $sql_update = "UPDATE produits SET quantite = quantite + :quantite WHERE id = :id";
-    //             } else {
-    //                 $sql_update = "UPDATE produits SET quantite = quantite - :quantite WHERE id = :id";
-    //             }
-
-    //             $stmt_update = $connexion->prepare($sql_update);
-    //             $stmt_update->execute([
-    //                 ':quantite' => $quantite,
-    //                 ':id' => $produit_id
-    //             ]);
-
-    //             header("Location: listMouv.php");
-    //             exit;
-
-    //         } else {
-    //             $msg = "Erreur pendant l'ajout de ce mouvement ";
-    //         }
-
-
-    //     }
-
-    // }
 
     if (isset($_POST['valider'])) {
 
         // Validation des champs (attention aux OR)
         if (empty($_POST['produit_id']) || empty($_POST['type']) || empty($_POST['quantite'])) {
-            $msg = "⚠️ Tous les champs sont requis !";
+            $msg = " Tous les champs sont requis !";
         } else {
             $produit_id = (int) verifyInput($_POST['produit_id']);
             $type = strtoupper(verifyInput($_POST['type'])); 
             $quantite = (int) verifyInput($_POST['quantite']);
 
             if ($quantite <= 0) {
-                $msg = "⚠️ Quantité invalide.";
+                $msg = " Quantité invalide.";
             }  
             else {
                 try {
@@ -109,7 +48,7 @@
                     if (!$row) {
                         // produit introuvable
                         $connexion->rollBack();
-                        $msg = "❌ Produit introuvable.";
+                        $msg = " Produit introuvable.";
                     }   
                     else {
                         $stock_actuel = (int)$row['quantite'];
@@ -125,7 +64,7 @@
                             if ($stmtUpd->rowCount() === 0) {
                                 // pas assez de stock
                                 $connexion->rollBack();
-                                $msg = "❌ Stock insuffisant ! (Stock actuel : $stock_actuel, demandé : $quantite)";
+                                $msg = " Stock insuffisant ! (Stock actuel : $stock_actuel, demandé : $quantite)";
                             } else {
                                 // Insert mouvement
                                 $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite)
@@ -154,7 +93,7 @@
 
                             if ($stmtUpd->rowCount() === 0) {
                                 $connexion->rollBack();
-                                $msg = "❌ Impossible de mettre à jour le stock (produit introuvable).";
+                                $msg = " Impossible de mettre à jour le stock (produit introuvable).";
                             } else {
                                 // Insert mouvement
                                 $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite) VALUES (:produit_id, :user_id, :type, :quantite)");

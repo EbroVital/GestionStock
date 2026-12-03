@@ -20,7 +20,7 @@
 
             $newpassword = password_hash($_POST['password'], PASSWORD_DEFAULT);
     
-            require 'connexion.php';
+            require 'config/connexion.php';
     
             $requete = $connexion->prepare('UPDATE stock.utilisateurs SET mdp =:mdp WHERE email =:email');
     

@@ -1,6 +1,7 @@
 <?php 
     session_start();
     require("config/fonctions.php");
+    
 
     if (isset($_POST['valider'])) {
 
@@ -13,7 +14,7 @@
                 $email = verifyInput($_POST['email']) ;
                 $password = verifyInput($_POST['password']) ; 
 
-                require 'config/connexion.php';
+                require "config/connexion.php";
 
                 $requete = $connexion->prepare('SELECT * FROM stock.utilisateurs WHERE email = :email');
                 $requete->execute(array('email'=>$email));
