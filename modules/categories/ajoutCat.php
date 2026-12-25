@@ -9,8 +9,6 @@
         exit;
     }
     
-    
-    
 
     if (!isset($_SESSION['email']) || empty($_SESSION['email'])) {
         header('Location:listCat.php');
@@ -27,6 +25,9 @@
 
             $sql->bindValue(':libelle', $libelle);
             $sql->execute();
+
+            // creation de l'année en cours
+            newYear();
 
             if($sql){
                 header('Location: listCat.php?message=categoryAdded');

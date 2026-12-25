@@ -5,7 +5,7 @@
     require_once ("../../include/check_role.php");
 
     if (!isAdmin()) {
-        echo "🚫 Accès réservé à l'admin.";
+        echo "Accès réservé à l'admin.";
         exit;
     }
 

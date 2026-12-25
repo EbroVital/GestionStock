@@ -173,6 +173,29 @@ function showProduct(){
     }
 }
 
+// fonction pour creer l'année de façon automatique
+function newYear(){
+
+    $currentYear = date('Y');
+    
+    if(require("connexion.php")){
+
+        $requete = $connexion->prepare("SELECT * FROM stock.annee WHERE libelle = $currentYear");
+        $requete->execute();
+        $result = $requete->fetch();
+
+        if(!$result){
+
+            $new = $connexion->prepare("INSERT INTO stock.annee(libelle) VALUES (:libelle)");
+            $new->bindValue(":libelle", $currentYear);
+            $new->execute();
+
+            exit;
+
+        }
+
+    }
+}
 
 
 ?>

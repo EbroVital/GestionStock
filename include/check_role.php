@@ -5,10 +5,12 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+// check if user connected is admin
 function isAdmin() {
     return isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
 }
 
+// check if user connected is employe
 function isEmploye() {
     return isset($_SESSION['role']) && $_SESSION['role'] === 'employe';
 }

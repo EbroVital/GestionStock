@@ -19,6 +19,14 @@
     $sql->execute();
     $res = $sql->fetchAll(PDO::FETCH_OBJ);
 
+    // recuperer l'identifiant de l'année en cours
+    $currentYear = date('Y');
+    $requete = $connexion->prepare("SELECT idYear FROM stock.annee WHERE libelle = $currentYear");
+    $requete->execute();
+    $idYear = $requete->fetch(PDO::FETCH_OBJ);
+
+    
+
 
     if (isset($_POST['valider'])) {
 
@@ -29,6 +37,7 @@
             $produit_id = (int) verifyInput($_POST['produit_id']);
             $type = strtoupper(verifyInput($_POST['type'])); 
             $quantite = (int) verifyInput($_POST['quantite']);
+            $year = (int) verifyInput($_POST['year']);
 
             if ($quantite <= 0) {
                 $msg = " Quantité invalide.";
@@ -67,13 +76,14 @@
                                 $msg = " Stock insuffisant ! (Stock actuel : $stock_actuel, demandé : $quantite)";
                             } else {
                                 // Insert mouvement
-                                $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite)
-                                VALUES (:produit_id, :user_id, :type, :quantite)");
+                                $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite, idYear)
+                                VALUES (:produit_id, :user_id, :type, :quantite, :idYear)");
 
                                 $ins->bindValue(":produit_id", $produit_id);
                                 $ins->bindValue(":user_id", $user_id);
                                 $ins->bindValue(":type", $type);
                                 $ins->bindValue(":quantite", $quantite);
+                                $ins->bindValue(":idYear", $year);
                                 $ins->execute();
 
                                 $connexion->commit();
@@ -96,12 +106,13 @@
                                 $msg = " Impossible de mettre à jour le stock (produit introuvable).";
                             } else {
                                 // Insert mouvement
-                                $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite) VALUES (:produit_id, :user_id, :type, :quantite)");
+                                $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite, idYear) VALUES (:produit_id, :user_id, :type, :quantite, :idYear)");
                                 
                                 $ins->bindValue(":produit_id", $produit_id);
                                 $ins->bindValue(":user_id", $user_id);
                                 $ins->bindValue(":type", $type);
                                 $ins->bindValue(":quantite", $quantite);
+                                $ins->bindValue(":idYear", $year);
 
                                 $ins->execute();
 
@@ -219,7 +230,9 @@
                                     <input type="number" name="quantite" min="1" class="form-control">
                                 </div>
                                 
-                                <div class="form-group"></div>
+                                <div class="form-group">
+                                    <input type="hidden" name="year" value="<?php $idYear ?>">
+                                </div>
 
                                 <div class="form-group">
                                     <input type="submit" class="btn btn-primary  btn-block" name="valider" value="Enregistrer">

@@ -11,7 +11,7 @@
         $password = verifyInput($_POST['password']) ;
         $role = "employe";
         
-        if(empty($_POST['nom']) AND empty($_POST['email'] AND empty($_POST['password'] AND empty($_POST['role'])))){
+        if(empty($_POST['nom']) AND empty($_POST['email'] AND empty($_POST['password']))){
             $msg = "Tous les champs sont réquis !";
         }
         else if(empty($_POST['email']) OR !filter_var($email, FILTER_VALIDATE_EMAIL)){
@@ -113,14 +113,6 @@
                                     <input type="text" class="form-control form-control" id="exampleFirstName"
                                     placeholder="Votre nom" name="nom">
                                 </div>  
-                                
-                                <!-- <div class="form-group">
-                                    <select name="role" class="form-control">
-                                        <option value="">-- Choisissez votre fonction --</option>
-                                        <option value="employe">employe</option>
-                                        <option value="admin">admin</option>
-                                    </select>
-                                </div> -->
                               
 
                                 <div class="form-group">

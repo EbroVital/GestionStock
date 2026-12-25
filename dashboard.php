@@ -3,6 +3,7 @@
 
     require "config/connexion.php";
     require "include/check_role.php";
+    require "config/fonctions.php";
 
 
     if(!isset($_SESSION['user_id'])){
@@ -50,6 +51,9 @@
     $stmt = $connexion->query($sql);
     $gainProduit = $stmt->fetchAll();
 
+    // toutes les années
+    $requete = $connexion->query("SELECT * FROM stock.annee");
+    $years = $requete->fetchAll(PDO::FETCH_OBJ);
 
 ?>
 
@@ -105,7 +109,15 @@
                     <!-- Page Heading -->
                     <div class="d-sm-flex align-items-center justify-content-between mb-4">
                         <h1 class="h3 mb-0 text-gray-800">Tableau de bord</h1>
-                     
+                        <?php if (isAdmin()):?>
+                            
+                          <select name="year" id="" class="form-control w-50"> 
+                            <option>-- Choisir l'année de travail --</option>
+                            <?php foreach($years as $year) : ?>
+                                <option value=""> <?= $year->libelle; ?> </option>
+                            <?php endforeach; ?>    
+                          </select>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Content Row -->
