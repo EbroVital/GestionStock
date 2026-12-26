@@ -26,7 +26,7 @@
             $sql->bindValue(':libelle', $libelle);
             $sql->execute();
 
-            // creation de l'année en cours
+            // creation de l'année en cours dans la table "année"
             newYear();
 
             if($sql){

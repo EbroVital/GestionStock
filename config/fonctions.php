@@ -191,7 +191,6 @@ function newYear(){
             $new->execute();
 
             exit;
-
         }
 
     }

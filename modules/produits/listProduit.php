@@ -160,7 +160,7 @@
                                                                 </span>
                                                             </td>
                                                             
-                                                            <td class="text-center"><?= $produits->libelle; ?></td>
+                                                            <td class="text-center"><?= strtoupper($produits->libelle) ; ?></td>
                                                             <td class="text-center">
                                                                 <?php if( $produits->quantite == 0 ) : ?>
                                                                     <span class="badge badge-danger"> Stock épuisé </span>
@@ -168,11 +168,7 @@
                                                                     <?= $produits->quantite ?>
                                                                 <?php endif ; ?>
                                                             </td>
-                                                            <!-- <td class="text-center">
-                                                                <a href="viewProduit.php?Produit=<?= $produits->id ?>">
-                                                                    <button type="button" class="btn btn-success mb-1">Voir</button>
-                                                                </a>
-                                                            </td> -->
+                                                           
                                                             <?php if(isAdmin()) : ?>
                                                                 <td class="text-center">
                                                                     <a href="editerProduit.php?Produit=<?= $produits->id ?>">

@@ -51,6 +51,13 @@
     $stmt = $connexion->query($sql);
     $gainProduit = $stmt->fetchAll();
 
+    // liste des produits vendus (sortie)
+    $stmt = $connexion->prepare("SELECT COUNT(*) as sortie FROM mouvements JOIN produits WHERE mouvements.produit_id = produits.id AND type = 'sortie' ");
+    $stmt->execute();
+    $produits = $stmt->fetch();
+
+    // var_dump($produits);
+
     // toutes les années
     $requete = $connexion->query("SELECT * FROM stock.annee");
     $years = $requete->fetchAll(PDO::FETCH_OBJ);
@@ -114,49 +121,49 @@
                           <select name="year" id="" class="form-control w-50"> 
                             <option>-- Choisir l'année de travail --</option>
                             <?php foreach($years as $year) : ?>
-                                <option value=""> <?= $year->libelle; ?> </option>
+                                <option value="<?= $year->idYear ?>"> <?= $year->libelle; ?> </option>
                             <?php endforeach; ?>    
                           </select>
+
                         <?php endif; ?>
                     </div>
 
                     <!-- Content Row -->
                     <div class="row">
 
+                    <!-- view for admin -->
+
                         <?php if(isAdmin()): ?>
-                            <!-- Earnings (Monthly) Card Example -->
+                            <!-- Les categories disponibles -->
                             <div class="col-xl-3 col-md-6 mb-4">
                                 <div class="card border-left-primary shadow h-100 py-2">
                                     <div class="card-body">
                                         <div class="row no-gutters align-items-center">
                                             <div class="col mr-2">
                                                 <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                                    Catégories disponibles ( <?= $total_categories ?> )  </div>
+                                                    Catégories disponibles  </div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800"> 
                                                     
-                                                    <?php 
-                                                        
-                                                        // require("connexion.php");
+                                                    <?= $total_categories ?>
+                                                    <!--  
 
                                                         $sql = $connexion->prepare("SELECT libelle FROM categories");
                                                         $sql->execute();
                                                         
                                                         while ($res = $sql->fetch()) {
-                                                            echo '- '.$res['libelle'].'<br>';
+                                                            echo '- '. strtolower( $res['libelle'] ) .'<br>';
                                                         }
 
-                                                    ?>
+                                                    -->
 
                                                 </div>
                                             </div>
-                                            <!-- <div class="col-auto">
-                                                <i class="fas fa-calendar fa-2x text-gray-300"></i>
-                                            </div> -->
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
+                            <!-- Gains sur les produits -->
                             <div class="col-xl-3 col-md-6 mb-4">
                                 <div class="card border-left-danger shadow h-100 py-2">
                                     <div class="card-body">
@@ -175,7 +182,7 @@
                                 </div>
                             </div>
                     
-                            <!-- Earnings (Monthly) Card Example -->
+                            <!-- Produits vendus -->
                             <div class="col-xl-3 col-md-6 mb-4">
                                 <div class="card border-left-success shadow h-100 py-2">
                                     <div class="card-body">
@@ -186,17 +193,16 @@
                                                 </div>
                                                 <div class="h6 mb-0 font-weight-bold text-gray-800"> 
                                                 
-                                                    <?php 
+                                                    <?php
 
-                                                        $stmt = $connexion->prepare("SELECT DISTINCT type, nom FROM mouvements JOIN produits WHERE mouvements.produit_id = produits.id AND type = 'sortie' ");
-                                                        $stmt->execute();
-                                                        
-                                                        while ($res = $stmt->fetch()) {
-                                                            echo '- '.$res['nom'].'<br>';
+                                                        if(!$produits){
+                                                            echo 'Aucun produit vendu pour le moment...';
+                                                        } else {
+                                                           echo $produits['sortie'];
                                                         }
 
                                                     ?>
-
+                                                   
                                                 </div>
                                             </div>
                                         </div>
@@ -204,7 +210,7 @@
                                 </div>
                             </div>
                     
-                            <!-- Earnings (Monthly) Card Example -->
+                            <!-- Stock total -->
                             <div class="col-xl-3 col-md-6 mb-4">
                                 <div class="card border-left-secondary shadow h-100 py-2">
                                     <div class="card-body">
@@ -224,7 +230,7 @@
                                 </div>
                             </div>
 
-                            <!-- Pending Requests Card Example -->
+                            <!-- Employés enregistrés -->
                             <div class="col-xl-3 col-md-6 mb-4">
                                 <div class="card border-left-info shadow h-100 py-2">
                                     <div class="card-body">
@@ -255,7 +261,8 @@
                                     </div>
                                 </div>
                             </div>
-
+                            
+                            <!-- les mouvements -->
                             <div class="col-xl-3 col-md-6 mb-4">
                                 <div class="card border-left-warning shadow h-100 py-2">
                                     <div class="card-body">
@@ -274,6 +281,7 @@
                                 </div>
                             </div>
 
+                            <!-- gains sur les produits vendus -->
                             <div class="card mb-4 col-xl-3 mb-4">
                                 <div class="card-header bg-dark text-white">
                                      Gains sur les produits vendus
@@ -289,22 +297,30 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php foreach($gainProduit as $g): ?>
+                                            <?php if(!empty($gainProduit)) :?>
+                                                <?php foreach($gainProduit as $g): ?>
+                                                    <tr>
+                                                        <td class="text-center"><?= htmlspecialchars($g['nom']) ?></td>
+                                                        <td class="text-center"><?= $g['total_sortie'] ?></td>
+                                                        <td class="text-center"><?= number_format($g['prix'], 0, ',', ' ') ?> F CFA</td>
+                                                        <td class="text-center"><strong><?= number_format($g['gain_total'], 0, ',', ' ') ?> F CFA</strong></td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            <?php else : ?>
                                                 <tr>
-                                                    <td class="text-center"><?= htmlspecialchars($g['nom']) ?></td>
-                                                    <td class="text-center"><?= $g['total_sortie'] ?></td>
-                                                    <td class="text-center"><?= number_format($g['prix'], 0, ',', ' ') ?> F CFA</td>
-                                                    <td class="text-center"><strong><?= number_format($g['gain_total'], 0, ',', ' ') ?> F CFA</strong></td>
+                                                    <td class="text-center" colspan="4"> Aucun produit vendu pour l'instant... </td>
                                                 </tr>
-                                            <?php endforeach; ?>
+                                            <?php endif; ?>    
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
 
+                         <!-- view for employees -->
 
                         <?php else: ?>
 
+                            <!-- l'administrateur -->
                             <div class="col-xl-3 col-md-6 mb-4">
                                 <div class="card border-left-warning shadow h-100 py-2">
                                     <div class="card-body">
@@ -334,6 +350,7 @@
                                 </div>
                             </div>
 
+                            <!-- les produits disponibles -->
                             <div class="col-xl-3 col-md-6 mb-4">
                                 <div class="card border-left-success shadow h-100 py-2">
                                     <div class="card-body">
@@ -351,6 +368,7 @@
                                 </div>
                             </div>
 
+                            <!-- le stock total -->
                             <div class="col-xl-3 md-6 mb-4">
                                 <div class="card border-left-primary shadow h-100 py-2">
                                     <div class="card-body">
@@ -371,6 +389,7 @@
                                 </div>
                             </div>
                             
+                            <!-- les produits en stock -->
                             <div class="card mb-4 col-xl-3 mb-4">
                                 <div class="card-header bg-dark text-white">
                                      Produits en stock
@@ -385,13 +404,21 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php foreach ($produits as $p) : ?>
+                                            <?php if($produits) : ?>
+                                                <?php foreach ($produits as $p) : ?>
+                                                    <tr>
+                                                        <td class="text-center"><?= $p->id ?></td>
+                                                        <td class="text-center"><?= htmlspecialchars($p->nom) ?></td>
+                                                        <td class="text-center"><?= $p->quantite ?></td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            <?php else : ?>
                                                 <tr>
-                                                    <td class="text-center"><?= $p->id ?></td>
-                                                    <td class="text-center"><?= htmlspecialchars($p->nom) ?></td>
-                                                    <td class="text-center"><?= $p->quantite ?></td>
+                                                    <td class="text-center" colspan="3">
+                                                        Aucun produit en stock pour le moment...
+                                                    </td>
                                                 </tr>
-                                            <?php endforeach; ?>
+                                            <?php endif; ?>    
                                         </tbody>
                                     </table>
                                 </div>

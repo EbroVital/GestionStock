@@ -23,7 +23,7 @@
     $currentYear = date('Y');
     $requete = $connexion->prepare("SELECT idYear FROM stock.annee WHERE libelle = $currentYear");
     $requete->execute();
-    $idYear = $requete->fetch(PDO::FETCH_OBJ);
+    $result = $requete->fetch(PDO::FETCH_OBJ);
 
     
 
@@ -76,14 +76,14 @@
                                 $msg = " Stock insuffisant ! (Stock actuel : $stock_actuel, demandé : $quantite)";
                             } else {
                                 // Insert mouvement
-                                $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite, idYear)
-                                VALUES (:produit_id, :user_id, :type, :quantite, :idYear)");
+                                $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite, id_annee)
+                                VALUES (:produit_id, :user_id, :type, :quantite, :id_annee)");
 
                                 $ins->bindValue(":produit_id", $produit_id);
                                 $ins->bindValue(":user_id", $user_id);
                                 $ins->bindValue(":type", $type);
                                 $ins->bindValue(":quantite", $quantite);
-                                $ins->bindValue(":idYear", $year);
+                                $ins->bindValue(":id_annee", $year);
                                 $ins->execute();
 
                                 $connexion->commit();
@@ -106,13 +106,13 @@
                                 $msg = " Impossible de mettre à jour le stock (produit introuvable).";
                             } else {
                                 // Insert mouvement
-                                $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite, idYear) VALUES (:produit_id, :user_id, :type, :quantite, :idYear)");
+                                $ins = $connexion->prepare("INSERT INTO mouvements (produit_id, user_id, type, quantite, id_annee) VALUES (:produit_id, :user_id, :type, :quantite, :id_annee)");
                                 
                                 $ins->bindValue(":produit_id", $produit_id);
                                 $ins->bindValue(":user_id", $user_id);
                                 $ins->bindValue(":type", $type);
                                 $ins->bindValue(":quantite", $quantite);
-                                $ins->bindValue(":idYear", $year);
+                                $ins->bindValue(":id_annee", $year);
 
                                 $ins->execute();
 
@@ -231,7 +231,7 @@
                                 </div>
                                 
                                 <div class="form-group">
-                                    <input type="hidden" name="year" value="<?php $idYear ?>">
+                                    <input type="hidden" name="year" value="<?= $result->idYear; ?>">
                                 </div>
 
                                 <div class="form-group">
