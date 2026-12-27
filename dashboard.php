@@ -28,7 +28,7 @@
 
     // Liste des produits
     $stmt = $connexion->query("SELECT id, nom, quantite FROM produits ORDER BY nom ASC");
-    $produits = $stmt->fetchAll(PDO::FETCH_OBJ);
+    $prods = $stmt->fetchAll(PDO::FETCH_OBJ);
 
     // Gains totaux sur les ventes
     $stmt = $connexion->query("SELECT SUM(prix * m.quantite) AS gains
@@ -404,12 +404,12 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php if($produits) : ?>
-                                                <?php foreach ($produits as $p) : ?>
+                                            <?php if($prods) : ?>
+                                                <?php foreach ($prods as $p) : ?>
                                                     <tr>
-                                                        <td class="text-center"><?= $p->id ?></td>
-                                                        <td class="text-center"><?= htmlspecialchars($p->nom) ?></td>
-                                                        <td class="text-center"><?= $p->quantite ?></td>
+                                                        <td class="text-center"><?= $p->id; ?></td>
+                                                        <td class="text-center"><?= htmlspecialchars($p->nom); ?></td>
+                                                        <td class="text-center"><?= $p->quantite; ?></td>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             <?php else : ?>

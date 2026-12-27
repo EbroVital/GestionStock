@@ -11,11 +11,11 @@
         $date_fin    = $_GET['date_fin'] ?? '';
 
         // Si les deux dates sont fournies et mal ordonnées, on inverse pour être tolérant
-        if (!empty($date_debut) && !empty($date_fin) && $date_debut > $date_fin) {
-            $tmp = $date_debut;
-            $date_debut = $date_fin;
-            $date_fin = $tmp;
-        }
+        // if (!empty($date_debut) && !empty($date_fin) && $date_debut > $date_fin) {
+        //     $tmp = $date_debut;
+        //     $date_debut = $date_fin;
+        //     $date_fin = $tmp;
+        // }
 
         // --- Construction de la requête dynamique ---
         $sql = "SELECT m.id, p.nom AS produit, m.type, m.quantite, m.date_mouvement, u.nom AS utilisateurs
@@ -86,10 +86,11 @@
         $stmt->execute();
 
         $mouvements = $stmt->fetchAll(PDO::FETCH_ASSOC);
+       
 
         if (!empty($mouvements)) {
-            $date_debut_effective = $mouvements[0]['date_mouvement'];
-            $date_fin_effective   = $mouvements[count($mouvements)-1]['date_mouvement'];
+            $date_fin_effective = $mouvements[0]['date_mouvement'];
+            $date_debut_effective   = $mouvements[count($mouvements)-1]['date_mouvement'];
 
             // Reformatage lisible
             $date_debut_effective = date("d/m/Y", strtotime($date_debut_effective));
