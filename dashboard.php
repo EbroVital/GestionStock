@@ -58,9 +58,64 @@
 
     // var_dump($produits);
 
-    // toutes les années
-    $requete = $connexion->query("SELECT * FROM stock.annee");
-    $years = $requete->fetchAll(PDO::FETCH_OBJ);
+    // toutes les années si aucun choix n'est fait par l'utilisateur
+    $years = $connexion->query("SELECT * FROM stock.annee")->fetchAll(PDO::FETCH_OBJ);
+
+    // si l'utilisateur a choisi une année spécifique
+    // if(isset($_GET['year']) && !empty($_GET['year'])){
+
+    //     $selectedYear = strip_tags($_GET['year']);
+    //     $stmt = $connexion->prepare("SELECT * FROM stock.annee WHERE idYear = :year");
+    //     $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+    //     $stmt->execute();
+    //     $data = $stmt->fetch(PDO::FETCH_OBJ);
+
+    //     if($data){
+    //         // les catégories disponibles pour l'année sélectionnée
+    //         $stmt = $connexion->prepare("SELECT COUNT(*) as total_categories FROM categories WHERE annee_id = :year");
+    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+    //         $stmt->execute();
+    //         $total_categories = $stmt->fetch(PDO::FETCH_OBJ)->total_categories;
+
+    //         // les gains sur les produits vendus pour l'année sélectionnée
+    //         $stmt = $connexion->prepare("SELECT SUM(prix * m.quantite) AS gains
+    //             FROM mouvements m
+    //             JOIN produits p ON m.produit_id = p.id
+    //             WHERE m.type = 'sortie' AND YEAR(m.date_mouvement) = :year");
+    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+    //         $stmt->execute();
+    //         $gains = $stmt->fetch(PDO::FETCH_OBJ)->gains;
+
+    //         // les produits vendus pour l'année sélectionnée
+    //         $stmt = $connexion->prepare("SELECT COUNT(*) as sortie FROM mouvements JOIN produits WHERE mouvements.produit_id = produits.id AND type = 'sortie' AND YEAR(mouvements.date_mouvement) = :year");
+    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+    //         $stmt->execute();
+    //         $sortie = $stmt->fetch(PDO::FETCH_OBJ)->sortie;
+
+    //         // les mouvements pour l'année sélectionnée
+    //         $stmt = $connexion->prepare("SELECT COUNT(*) as total_mouvements FROM mouvements WHERE YEAR(date_mouvement) = :year");
+    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);       
+    //         $stmt->execute();
+    //         $total_mouvements = $stmt->fetch(PDO::FETCH_OBJ)->total_mouvements;
+
+    //         // le stock total pour l'année sélectionnée
+    //         $stmt = $connexion->prepare("SELECT SUM(quantite) as stock_total FROM produits WHERE YEAR(date_ajout) = :year");
+    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+    //         $stmt->execute();
+    //         $stock_total = $stmt->fetch(PDO::FETCH_OBJ)->stock_total;
+
+    //         // les employés enregistrés pour l'année sélectionnée
+    //         $stmt = $connexion->prepare("SELECT COUNT(*) as total_employes FROM utilisateurs WHERE role = 'employe' AND YEAR(date_inscription) = :year");
+    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);   
+    //         $stmt->execute();
+    //         $total_employes = $stmt->fetch(PDO::FETCH_OBJ)->total_employes;
+
+    //     } else {
+    //         // L'année sélectionnée n'est pas valide, vous pouvez gérer cette situation ici
+    //         header("Location: dashboard.php");
+    //     }
+    // }
+    
 
 ?>
 
@@ -117,13 +172,17 @@
                     <div class="d-sm-flex align-items-center justify-content-between mb-4">
                         <h1 class="h3 mb-0 text-gray-800">Tableau de bord</h1>
                         <?php if (isAdmin()):?>
-                            
-                          <select name="year" id="" class="form-control w-50"> 
-                            <option>-- Choisir l'année de travail --</option>
-                            <?php foreach($years as $year) : ?>
-                                <option value="<?= $year->idYear ?>"> <?= $year->libelle; ?> </option>
-                            <?php endforeach; ?>    
-                          </select>
+                          
+                          <form action="" method="GET">  
+                            <select name="year" id="" class="form-control w-100" onchange="this.form.submit()"> 
+                                <option>-- Choisir l'année de travail --</option>
+                                <?php foreach($years as $year) : ?>
+                                    <option value="<?= $year->idYear ?> <?= (isset($_GET['year']) && $_GET['year'] == $year->idYear) ? 'selected' : ''; ?>">
+                                        <?= htmlspecialchars($year->libelle); ?> 
+                                    </option>
+                                <?php endforeach; ?>    
+                            </select>
+                          </form>  
 
                         <?php endif; ?>
                     </div>
@@ -173,7 +232,7 @@
                                                     Gains sur les produits vendus
                                                 </div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800"> 
-                                                    <?= number_format($gains ?? 0) ?> CFA
+                                                    <?= number_format($gains ?? 0) ?> FCFA
                                                     
                                                 </div>
                                             </div>
