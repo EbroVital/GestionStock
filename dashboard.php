@@ -10,6 +10,8 @@
         header("Location:index.php");
     }
 
+    $verif = false;
+
     // Nombre de produits
     $stmt = $connexion->query("SELECT COUNT(*) as total_produits FROM produits");
     $total_produits = $stmt->fetch(PDO::FETCH_OBJ)->total_produits;
@@ -56,65 +58,93 @@
     $stmt->execute();
     $produits = $stmt->fetch();
 
+    // les employés enregistrés
+    $stmt = $connexion->prepare("SELECT COUNT(*) as nbr FROM utilisateurs WHERE role = 'employe'"); 
+    $stmt->execute();
+    $nbr = $stmt->fetch(PDO::FETCH_OBJ)->nbr;
+    // var_dump($nbr);
+
 
     // toutes les années si aucun choix n'est fait par l'utilisateur
     $years = $connexion->query("SELECT * FROM stock.annee")->fetchAll(PDO::FETCH_OBJ);
+    
 
     // si l'utilisateur a choisi une année spécifique
-    // if(isset($_GET['year']) && !empty($_GET['year'])){
+    if(isset($_GET['year']) && !empty($_GET['year'])){
 
-    //     $selectedYear = strip_tags($_GET['year']);
-    //     $stmt = $connexion->prepare("SELECT * FROM stock.annee WHERE idYear = :year");
-    //     $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
-    //     $stmt->execute();
-    //     $data = $stmt->fetch(PDO::FETCH_OBJ);
+        $selectedYear = strip_tags($_GET['year']);
 
-    //     if($data){
-    //         // les catégories disponibles pour l'année sélectionnée
-    //         $stmt = $connexion->prepare("SELECT COUNT(*) as total_categories FROM categories WHERE annee_id = :year");
-    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
-    //         $stmt->execute();
-    //         $total_categories = $stmt->fetch(PDO::FETCH_OBJ)->total_categories;
+        $stmt = $connexion->prepare("SELECT * FROM stock.annee WHERE idYear = :year");
+        $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+        $stmt->execute();
+        $data = $stmt->fetch(PDO::FETCH_OBJ);
 
-    //         // les gains sur les produits vendus pour l'année sélectionnée
-    //         $stmt = $connexion->prepare("SELECT SUM(prix * m.quantite) AS gains
-    //             FROM mouvements m
-    //             JOIN produits p ON m.produit_id = p.id
-    //             WHERE m.type = 'sortie' AND YEAR(m.date_mouvement) = :year");
-    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
-    //         $stmt->execute();
-    //         $gains = $stmt->fetch(PDO::FETCH_OBJ)->gains;
+        if($data){
 
-    //         // les produits vendus pour l'année sélectionnée
-    //         $stmt = $connexion->prepare("SELECT COUNT(*) as sortie FROM mouvements JOIN produits WHERE mouvements.produit_id = produits.id AND type = 'sortie' AND YEAR(mouvements.date_mouvement) = :year");
-    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
-    //         $stmt->execute();
-    //         $sortie = $stmt->fetch(PDO::FETCH_OBJ)->sortie;
+            $verif = true;
 
-    //         // les mouvements pour l'année sélectionnée
-    //         $stmt = $connexion->prepare("SELECT COUNT(*) as total_mouvements FROM mouvements WHERE YEAR(date_mouvement) = :year");
-    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);       
-    //         $stmt->execute();
-    //         $total_mouvements = $stmt->fetch(PDO::FETCH_OBJ)->total_mouvements;
+            // les catégories disponibles pour l'année sélectionnée
+            $stmt = $connexion->prepare("SELECT COUNT(*) as total_categories FROM categories WHERE annee_id = :year");
+            $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+            $stmt->execute();
+            $total_cat = $stmt->fetch(PDO::FETCH_OBJ)->total_cat;
 
-    //         // le stock total pour l'année sélectionnée
-    //         $stmt = $connexion->prepare("SELECT SUM(quantite) as stock_total FROM produits WHERE YEAR(date_ajout) = :year");
-    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
-    //         $stmt->execute();
-    //         $stock_total = $stmt->fetch(PDO::FETCH_OBJ)->stock_total;
+            // les gains sur les produits vendus pour l'année sélectionnée
+            $stmt = $connexion->prepare("SELECT SUM(prix * m.quantite) AS gains
+                FROM mouvements m
+                JOIN produits p ON m.produit_id = p.id
+                WHERE m.type = 'sortie' AND YEAR(m.date_mouvement) = :year");
+            $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+            $stmt->execute();
+            $gainsProd = $stmt->fetch(PDO::FETCH_OBJ);
 
-    //         // les employés enregistrés pour l'année sélectionnée
-    //         $stmt = $connexion->prepare("SELECT COUNT(*) as total_employes FROM utilisateurs WHERE role = 'employe' AND YEAR(date_inscription) = :year");
-    //         $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);   
-    //         $stmt->execute();
-    //         $total_employes = $stmt->fetch(PDO::FETCH_OBJ)->total_employes;
+            // gains pour chaque produits en fonction de l'année sélectionnée
+            $sql = "SELECT p.nom, 
+               SUM(m.quantite) AS total_sortie,
+               p.prix,
+               (p.prix * SUM(m.quantite)) AS gain_total
+                FROM mouvements m
+                JOIN produits p ON m.produit_id = p.id
+                WHERE m.type = 'sortie' AND YEAR(m.date_mouvement) = :year
+                GROUP BY p.id, p.nom, p.prix
+                ORDER BY gain_total DESC";
 
-    //     } else {
-    //         // L'année sélectionnée n'est pas valide, vous pouvez gérer cette situation ici
-    //         header("Location: dashboard.php");
-    //     }
-    // }
-    
+            $stmt = $connexion->prepare($sql);
+            $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+            $stmt->execute();
+            $gainYear = $stmt->fetchAll();
+
+
+            // les produits vendus pour l'année sélectionnée
+            $stmt = $connexion->prepare("SELECT COUNT(*) as sortie FROM mouvements JOIN produits WHERE mouvements.produit_id = produits.id AND type = 'sortie' AND YEAR(mouvements.date_mouvement) = :year");
+            $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+            $stmt->execute();
+            $sortie = $stmt->fetch(PDO::FETCH_OBJ)->sortie;
+
+            // les mouvements pour l'année sélectionnée
+            $stmt = $connexion->prepare("SELECT COUNT(*) as total_mouvements FROM mouvements WHERE YEAR(date_mouvement) = :year");
+            $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);       
+            $stmt->execute();
+            $mouvements = $stmt->fetch(PDO::FETCH_OBJ)->mouvements;
+
+            // le stock total pour l'année sélectionnée
+            $stmt = $connexion->prepare("SELECT SUM(quantite) as stock_total FROM produits WHERE YEAR(date_ajout) = :year");
+            $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);
+            $stmt->execute();
+            $stocks = $stmt->fetch(PDO::FETCH_OBJ)->stocks;
+
+            // les employés enregistrés pour l'année sélectionnée
+            $stmt = $connexion->prepare("SELECT COUNT(*) as total_employes FROM utilisateurs WHERE role = 'employe' AND YEAR(date_inscription) = :year");
+            $stmt->bindParam(':year', $selectedYear, PDO::PARAM_INT);   
+            $stmt->execute();
+            $total_employes = $stmt->fetch(PDO::FETCH_OBJ)->total_employes;
+
+        } else {
+            // L'année sélectionnée n'est pas valide, vous pouvez gérer cette situation ici
+            header("Location: dashboard.php");
+        }
+    }
+
 
 ?>
 
@@ -202,17 +232,7 @@
                                                     Catégories disponibles  </div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800"> 
                                                     
-                                                    <?= $total_categories ?>
-                                                    <!--  
-
-                                                        $sql = $connexion->prepare("SELECT libelle FROM categories");
-                                                        $sql->execute();
-                                                        
-                                                        while ($res = $sql->fetch()) {
-                                                            echo '- '. strtolower( $res['libelle'] ) .'<br>';
-                                                        }
-
-                                                    -->
+                                                    <?= $verif == true ? $total_cat : $total_categories; ?>
 
                                                 </div>
                                             </div>
@@ -231,7 +251,7 @@
                                                     Gains sur les produits vendus
                                                 </div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800"> 
-                                                    <?= number_format($gains ?? 0) ?> FCFA
+                                                    <?= $verif == true ? number_format($gainsProd ?? 0) : number_format($gains ?? 0) ?> FCFA
                                                     
                                                 </div>
                                             </div>
@@ -251,15 +271,7 @@
                                                 </div>
                                                 <div class="h6 mb-0 font-weight-bold text-gray-800"> 
                                                 
-                                                    <?php
-
-                                                        if(!$produits){
-                                                            echo 'Aucun produit vendu pour le moment...';
-                                                        } else {
-                                                           echo $produits['sortie'];
-                                                        }
-
-                                                    ?>
+                                                    <?= $verif == true ? $sortie : $produits['sortie']; ?>
                                                    
                                                 </div>
                                             </div>
@@ -278,7 +290,7 @@
                                                 <div class="row no-gutters align-items-center">
                                                     <div class="col-auto">
                                                         <div class="h6 mb-0 mr-3 font-weight-bold text-gray-800">
-                                                            <?= $stock_total ?? 0 ?>
+                                                            <?= $verif == true ? $stocks : $stock_total ?? 0 ?>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -298,23 +310,10 @@
                                                     Employés enregistrés</div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800">
 
-                                                    <?php 
-                                                        
-
-                                                        $sql = $connexion->prepare("SELECT * FROM utilisateurs WHERE role = 'employe' ");
-                                                        $sql->execute();
-                                                        $nbr = $sql->rowCount();
-
-                                                        echo $nbr;
-                                                        
-
-                                                    ?>
+                                                    <?= $verif == true ? $total_employes : $nbr ?? 0;  ?>
 
                                                 </div>
                                             </div>
-                                            <!-- <div class="col-auto">
-                                                <i class="fas fa-comments fa-2x text-gray-300"></i>
-                                            </div> -->
                                         </div>
                                     </div>
                                 </div>
@@ -330,7 +329,7 @@
                                                     Mouvements
                                                 </div>
                                                 <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                                    <?= $total_mouvements ?>
+                                                    <?= $verif == true ? $mouvements : $total_mouvements ?? 0 ?>
                                                 </div>
                                             </div>
                                         
@@ -355,13 +354,22 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php if(!empty($gainProduit)) :?>
+                                            <?php if($verif == false && !empty($gainProduit)) :?>
                                                 <?php foreach($gainProduit as $g): ?>
                                                     <tr>
                                                         <td class="text-center"><?= htmlspecialchars($g['nom']) ?></td>
                                                         <td class="text-center"><?= $g['total_sortie'] ?></td>
                                                         <td class="text-center"><?= number_format($g['prix'], 0, ',', ' ') ?> F CFA</td>
                                                         <td class="text-center"><strong><?= number_format($g['gain_total'], 0, ',', ' ') ?> F CFA</strong></td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            <?php elseif($verif == true && !empty($gainYear)) : ?>
+                                                <?php foreach($gainYear as $gain): ?>
+                                                    <tr>
+                                                        <td class="text-center"><?= htmlspecialchars($gain['nom']) ?></td>
+                                                        <td class="text-center"><?= $gain['total_sortie'] ?></td>
+                                                        <td class="text-center"><?= number_format($gain['prix'], 0, ',', ' ') ?> F CFA</td>
+                                                        <td class="text-center"><strong><?= number_format($gain['gain_total'], 0, ',', ' ') ?> F CFA</strong></td>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             <?php else : ?>
