@@ -4,18 +4,15 @@
     require("../../include/check_role.php");
     require("../../fpdf186/fpdf.php");
 
+    // credentials for the logged-in user
+    $employe = $_SESSION['nom'];
+    // var_dump($employe);
 
     if (isset($_GET['valider'])) {
 
         $date_debut  = $_GET['date_debut'] ?? '';
         $date_fin    = $_GET['date_fin'] ?? '';
 
-        // Si les deux dates sont fournies et mal ordonnées, on inverse pour être tolérant
-        // if (!empty($date_debut) && !empty($date_fin) && $date_debut > $date_fin) {
-        //     $tmp = $date_debut;
-        //     $date_debut = $date_fin;
-        //     $date_fin = $tmp;
-        // }
 
         // --- Construction de la requête dynamique ---
         $sql = "SELECT m.id, p.nom AS produit, m.type, m.quantite, m.date_mouvement, u.nom AS utilisateurs
@@ -57,6 +54,7 @@
     }
     
     $mouvements = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // var_dump($mouvements);
 
 
     // exportation en PDF 
@@ -264,7 +262,7 @@
                                                                
                                                             </tr>
                                                         <?php else : ?>
-                                                           <?php if($mouv['role'] == "employe") :?> 
+                                                           <?php if($mouv['role'] === "employe" && $mouv['utilisateurs'] === $employe) :?> 
                                                             <tr>
                                                             <td class="text-center"><?= htmlspecialchars($mouv['produit']) ?></td>
                                                             <td class="text-center">
