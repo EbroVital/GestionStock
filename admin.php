@@ -34,6 +34,9 @@
     
             else {
 
+                // creation de l'année en cours dans la table "année"
+                newYear();
+
                 $password = password_hash($password, PASSWORD_DEFAULT);
     
                 $sql = $connexion->prepare("INSERT INTO utilisateurs (nom,email,mdp,role) VALUES (:nom,  :email, :mdp, :role)");
@@ -42,6 +45,7 @@
                 $sql->bindValue(':email', $email);
                 $sql->bindValue(':mdp', $password);
                 $sql->bindValue(':role', $role);
+
         
                 $sql->execute();
     

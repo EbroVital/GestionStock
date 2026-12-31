@@ -56,7 +56,6 @@
     $stmt->execute();
     $produits = $stmt->fetch();
 
-    // var_dump($produits);
 
     // toutes les années si aucun choix n'est fait par l'utilisateur
     $years = $connexion->query("SELECT * FROM stock.annee")->fetchAll(PDO::FETCH_OBJ);
@@ -279,7 +278,7 @@
                                                 <div class="row no-gutters align-items-center">
                                                     <div class="col-auto">
                                                         <div class="h6 mb-0 mr-3 font-weight-bold text-gray-800">
-                                                            <?= $stock_total ?>
+                                                            <?= $stock_total ?? 0 ?>
                                                         </div>
                                                     </div>
                                                 </div>

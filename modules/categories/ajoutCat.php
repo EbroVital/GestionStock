@@ -14,20 +14,27 @@
         header('Location:listCat.php');
     }
 
+    // recuperer l'identifiant de l'année en cours
+    $currentYear = date('Y');
+    $requete = $connexion->prepare("SELECT idYear FROM stock.annee WHERE libelle = $currentYear");
+    $requete->execute();
+    $year = $requete->fetch(PDO::FETCH_OBJ);
+
+
     if(isset($_POST['valider'])){
-        if(empty($_POST['nom'])){
+        if(empty($_POST['nom']) && empty($_POST['year'])){
             $msg = "Ce champ est réquis !";
         } else {
 
             $libelle = verifyInput($_POST['nom']);
+            $annee_id = verifyInput($_POST['year']);
             
-            $sql = $connexion->prepare("INSERT INTO categories (libelle) VALUES (:libelle)");
+            $sql = $connexion->prepare("INSERT INTO categories (libelle, annee_id) VALUES (:libelle, :annee_id)");
 
             $sql->bindValue(':libelle', $libelle);
+            $sql->bindValue(':annee_id', $annee_id);
             $sql->execute();
 
-            // creation de l'année en cours dans la table "année"
-            newYear();
 
             if($sql){
                 header('Location: listCat.php?message=categoryAdded');
@@ -114,7 +121,9 @@
                                  placeholder="le nom de la catégorie" name="nom">
                             </div> 
 
-                            <div class="form-group"></div>
+                            <div class="form-group">
+                                    <input type="hidden" name="year" value="<?= $year->idYear; ?>">
+                                </div>
 
                             <div class="form-group">
                                 <input type="submit" class="btn btn-primary btn-block" name="valider" value="Enregistrer">
